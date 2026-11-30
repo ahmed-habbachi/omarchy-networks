@@ -13,12 +13,15 @@ import qs.Ui
 //   { type: "toggle", glyph, title, detail, checked, busy, indent, action,
 //                      secondary (glyph), secondaryAction, ... }
 //   { type: "button", glyph, title, detail, action, ... }
+//   { type: "pick",   glyph, title, detail, checked, busy, action, ... }
+//                      one of a pick-one list: a checkmark, no switch
 //   { type: "group", key, text, summary }              dropdown header, actionable
 //   { type: "field", key, label, initial, placeholder, error, password, submit }
 //                      `submit` is a button action that Enter in this field triggers.
 //   { type: "choice", key, label, options: [{ id, label }], value }
-//   { type: "qr", rows }                              a scannable matrix
-//   { type: "stats",  rx, tx, rxHistory, txHistory, counters }
+//
+// Any item may carry `level` (0, 1, 2): how deep it sits inside dropdowns,
+// drawn as a left inset so a fold's rows read as part of the row above.
 //
 // Anything else on the item (tunnel, exit id, ...) is passed straight back in
 // `activated`, so the section decides what an action means.
@@ -64,7 +67,7 @@ Column {
 
   function actionable(item) {
     if (!item) return false
-    if (item.type === "toggle" || item.type === "button" || item.type === "group"
+    if (item.type === "toggle" || item.type === "button" || item.type === "pick" || item.type === "group"
         || item.type === "field" || item.type === "choice") return true
     return item.type === "info" && (!!item.copy || !!item.value)
   }
@@ -149,10 +152,12 @@ Column {
       width: list.width
       height: body.implicitHeight
       readonly property var fieldItem: fieldLoader.item
+      readonly property real inset: Math.max(0, Math.min(Number(modelData.level) || 0, 2)) * Style.space(16)
 
       Column {
         id: body
-        width: parent.width
+        x: cell.inset
+        width: parent.width - cell.inset
 
         Loader {
           width: parent.width
@@ -232,7 +237,7 @@ Column {
 
         Loader {
           width: parent.width
-          active: cell.modelData.type === "toggle" || cell.modelData.type === "button"
+          active: cell.modelData.type === "toggle" || cell.modelData.type === "button" || cell.modelData.type === "pick"
           visible: active
           sourceComponent: Component {
             ToggleRow {
@@ -240,13 +245,14 @@ Column {
               glyph: cell.modelData.glyph || ""
               title: cell.modelData.title
               detail: cell.modelData.detail || ""
-              checked: cell.modelData.type === "toggle" && cell.modelData.checked === true
+              checked: (cell.modelData.type === "toggle" || cell.modelData.type === "pick") && cell.modelData.checked === true
+              marked: cell.modelData.type === "pick" && cell.modelData.checked === true
               busy: cell.modelData.busy === true
               indent: cell.modelData.indent === true
               switchVisible: cell.modelData.type === "toggle"
               secondaryGlyph: cell.modelData.secondary || ""
               switchClickable: cell.modelData.switchClickable === true
-              highlightOn: cell.modelData.neutral !== true
+              highlightOn: cell.modelData.neutral !== true && cell.modelData.type !== "pick"
               onSwitchActivated: {
                 var power = {}
                 for (var p in cell.modelData) power[p] = cell.modelData[p]
@@ -336,31 +342,6 @@ Column {
               cursorOn: cell.onCursor
               onHovered: list.cursorRequested(cell.ordinal)
               onActivated: list.activated(cell.modelData)
-            }
-          }
-        }
-
-        Loader {
-          width: parent.width
-          active: cell.modelData.type === "qr"
-          visible: active
-          sourceComponent: Component {
-            QrView { rows: cell.modelData ? cell.modelData.rows : [] }
-          }
-        }
-
-        Loader {
-          width: parent.width
-          active: cell.modelData.type === "stats"
-          visible: active
-          sourceComponent: Component {
-            StatsBlock {
-              theme: list.theme
-              rx: cell.modelData.rx
-              tx: cell.modelData.tx
-              rxHistory: cell.modelData.rxHistory
-              txHistory: cell.modelData.txHistory
-              counters: cell.modelData.counters
             }
           }
         }

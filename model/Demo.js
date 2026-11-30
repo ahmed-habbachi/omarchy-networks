@@ -5,48 +5,6 @@
 // it on, the widget shows this instead of polling and does nothing when
 // clicked. Addresses are from the documentation ranges (RFC 5737, RFC 3849).
 
-var NETWORK_POLL = [
-  "@@SHOW",
-  "GENERAL.DEVICE:enp5s0",
-  "GENERAL.TYPE:ethernet",
-  "GENERAL.STATE:100 (connected)",
-  "GENERAL.CONNECTION:Wired connection 1",
-  "GENERAL.CON-UUID:00000000-0000-4000-8000-000000000001",
-  "GENERAL.HWADDR:02:00:5E:10:00:01",
-  "GENERAL.MTU:1500",
-  "IP4.ADDRESS[1]:192.168.1.20/24",
-  "IP4.GATEWAY:192.168.1.1",
-  "IP4.DNS[1]:192.168.1.1",
-  "IP6.ADDRESS[1]:fd00:1234:5678:1::20/64",
-  "",
-  "GENERAL.DEVICE:wlan0",
-  "GENERAL.TYPE:wifi",
-  "GENERAL.STATE:100 (connected)",
-  "GENERAL.CONNECTION:Home WiFi",
-  "GENERAL.CON-UUID:00000000-0000-4000-8000-000000000002",
-  "GENERAL.HWADDR:02:00:5E:10:00:02",
-  "GENERAL.MTU:1500",
-  "IP4.ADDRESS[1]:192.168.1.21/24",
-  "IP4.GATEWAY:192.168.1.1",
-  "IP4.DNS[1]:192.168.1.1",
-  "IP6.ADDRESS[1]:fd00:1234:5678:1::21/64",
-  "@@WIFI",
-  "*:Home WiFi:78:WPA2 WPA3:866 Mbit/s:36:5180 MHz",
-  "@@IW",
-  "#DEV wlan0",
-  "Connected to 02:00:5e:10:00:03 (on wlan0)",
-  "\tfreq: 5180.0",
-  "\tsignal: -52 dBm",
-  "\ttx bitrate: 866.7 MBit/s 80MHz HE-MCS 9 HE-NSS 2 HE-GI 0 HE-DCM 0",
-  "@@DNSP",
-  "DHCP",
-  "@@ROUTES",
-  "[{\"dst\":\"default\",\"dev\":\"enp5s0\",\"metric\":100},{\"dst\":\"default\",\"dev\":\"wlan0\",\"metric\":600}]",
-  "@@SPEED",
-  "enp5s0 2500",
-  ""
-].join("\n")
-
 var NETBIRD = JSON.stringify({
   daemonStatus: "Connected", netbirdIp: "100.64.1.10/16", fqdn: "demo-laptop.netbird.example",
   management: { url: "https://netbird.example.com:443", connected: true },
@@ -142,37 +100,3 @@ var RELAY_LIST = COUNTRIES.map(function(c) {
     return lines.join("\n")
   }).join("\n")
 }).join("\n\n") + "\n"
-
-var WIFI_NETWORKS = [
-  { ssid: "Home WiFi", signal: 78, security: "Wpa2Psk", secured: true, enterprise: false, known: true, connected: true, busy: false },
-  { ssid: "Cafe Guest", signal: 64, security: "Open", secured: false, enterprise: false, known: false, connected: false, busy: false },
-  { ssid: "Neighbour 5G", signal: 51, security: "Wpa2Psk", secured: true, enterprise: false, known: false, connected: false, busy: false },
-  { ssid: "Office Guest", signal: 44, security: "Wpa2Psk", secured: true, enterprise: false, known: true, connected: false, busy: false },
-  { ssid: "Library", signal: 31, security: "Wpa2Eap", secured: true, enterprise: true, known: false, connected: false, busy: false }
-]
-
-// A gentle wave, so the sparklines have something to draw.
-function wave(base, swing, n) {
-  var out = []
-  for (var i = 0; i < n; i++) out.push(Math.max(0, base + swing * Math.sin(i / 3.2) * Math.cos(i / 7)))
-  return out
-}
-
-var STATS = {
-  counters: {
-    enp5s0: { rx: 9.6e9, tx: 2.4e8, rxPackets: 6000000, txPackets: 800000, rxErrs: 0, txErrs: 0, rxDrop: 0, txDrop: 0 },
-    wlan0: { rx: 1.6e9, tx: 6.4e7, rxPackets: 1000000, txPackets: 90000, rxErrs: 0, txErrs: 0, rxDrop: 0, txDrop: 0 }
-  },
-  rates: { enp5s0: { rx: 2.4e6, tx: 1.9e5 }, wlan0: { rx: 3.2e4, tx: 2.1e3 } },
-  history: {
-    enp5s0: { rx: wave(2.2e6, 1.5e6, 40), tx: wave(1.8e5, 1.2e5, 40) },
-    wlan0: { rx: wave(3.0e4, 2.0e4, 40), tx: wave(2.0e3, 1.5e3, 40) }
-  }
-}
-
-var BAND = { band: "5", available: ["2.4", "5", "6"], selected: "auto" }
-
-var STORE = {
-  linkOpen: { enp5s0: true, wlan0: true },
-  mullvadFavorites: ["se", "nl"]
-}
