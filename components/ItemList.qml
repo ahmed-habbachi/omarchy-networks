@@ -17,8 +17,6 @@ import qs.Ui
 //   { type: "field", key, label, initial, placeholder, error, password, submit }
 //                      `submit` is a button action that Enter in this field triggers.
 //   { type: "choice", key, label, options: [{ id, label }], value }
-//   { type: "qr", rows }                              a scannable matrix
-//   { type: "stats",  rx, tx, rxHistory, txHistory, counters }
 //
 // Anything else on the item (tunnel, exit id, ...) is passed straight back in
 // `activated`, so the section decides what an action means.
@@ -336,31 +334,6 @@ Column {
               cursorOn: cell.onCursor
               onHovered: list.cursorRequested(cell.ordinal)
               onActivated: list.activated(cell.modelData)
-            }
-          }
-        }
-
-        Loader {
-          width: parent.width
-          active: cell.modelData.type === "qr"
-          visible: active
-          sourceComponent: Component {
-            QrView { rows: cell.modelData ? cell.modelData.rows : [] }
-          }
-        }
-
-        Loader {
-          width: parent.width
-          active: cell.modelData.type === "stats"
-          visible: active
-          sourceComponent: Component {
-            StatsBlock {
-              theme: list.theme
-              rx: cell.modelData.rx
-              tx: cell.modelData.tx
-              rxHistory: cell.modelData.rxHistory
-              txHistory: cell.modelData.txHistory
-              counters: cell.modelData.counters
             }
           }
         }

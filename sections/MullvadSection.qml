@@ -36,8 +36,10 @@ SectionBase {
   }
   readonly property var location: tunnel && tunnel.location ? tunnel.location : { country: "", city: "", hostname: "" }
 
-  Component.onCompleted: vpn.loadRelays()
-  onPanelOpenChanged: if (panelOpen) vpn.loadRelays()
+  // The relay list is only worth fetching on a machine that has Mullvad.
+  Component.onCompleted: if (tunnel) vpn.loadRelays()
+  onTunnelChanged: if (tunnel) vpn.loadRelays()
+  onPanelOpenChanged: if (panelOpen && tunnel) vpn.loadRelays()
 
   function isHere(code, city) {
     return tunnel !== null && tunnel.up && location.country === code && (location.city || "") === city
@@ -104,6 +106,17 @@ SectionBase {
     return out
   }
 
+  readonly property string locationSummary: {
+    var t = tunnel
+    if (!t || !t.location) return ""
+    var l = t.location
+    // Stored relay constraint as codes, country first: "SE · GOT".
+    return [l.country, l.city].filter(function(x) { return x }).join(" · ").toUpperCase()
+  }
+
+  // The switch and the lockdown warning stay in view; settings and locations
+  // fold into one dropdown. Errors and the shadowing note are shown once, by
+  // the VPN block.
   items: {
     var t = tunnel
     var out = []
@@ -116,10 +129,11 @@ SectionBase {
       // The row being switched to carries the spinner; one is enough.
       busy: t.connecting && !vpn.mullvadSwitching
     })
-    if (vpn.lastError !== "") out.push({ type: "text", tone: "urgent", text: vpn.lastError })
     if (t.lockedDown && !t.up)
       out.push({ type: "text", tone: "urgent", text: "Lockdown mode is on: all traffic is blocked until Mullvad connects." })
-    if (vpn.note !== "") out.push({ type: "text", text: vpn.note })
+
+    out.push({ type: "group", key: "mv", text: "Location and settings", summary: locationSummary })
+    if (!isOpen("mv")) return out
 
     out = out.concat(settingsItems(t))
 

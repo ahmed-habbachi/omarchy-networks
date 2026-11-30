@@ -3,7 +3,7 @@ import Quickshell
 import "../model/Tailscale.js" as Tailscale
 
 // A mesh VPN with peers and exit nodes: NetBird and Tailscale. One section,
-// two instances, told apart by `backend`. What differs between them (a login
+// two instances, told apart by `backend`. Shown as a switch plus one dropdown. What differs between them (a login
 // page, the operator permission, a management server) shows up only when the
 // tunnel carries it.
 SectionBase {
@@ -51,19 +51,27 @@ SectionBase {
     }
   }
 
-  items: {
+  // What the fold holds, in a few words: the profile in use, the exit node,
+  // and how many peers answer.
+  function foldSummary(t) {
+    var parts = []
+    var profiles = t.profiles || []
+    if (profiles.length > 1) {
+      var active = profiles.filter(function(p) { return p.active })[0]
+      if (active) parts.push(active.name)
+    }
+    if (t.up) {
+      var exit = (t.exitNodes || []).filter(function(e) { return e.selected })[0]
+      if (exit) parts.push("via " + exit.label)
+      if (t.peersTotal > 0) parts.push(t.peersConnected + "/" + t.peersTotal + " peers")
+    }
+    return parts.join(" · ")
+  }
+
+  // Everything past the switch: profiles, then (while up) the address, exit
+  // nodes, details and peers.
+  function bodyItems(t, prefix) {
     var out = []
-    var t = tunnel
-    if (!t) return out
-    var prefix = "mesh." + backend
-
-    out.push({
-      type: "toggle", action: "toggle", tunnel: t, glyph: theme.glyphs.mesh,
-      title: t.label, detail: t.detail,
-      checked: t.up || t.connecting, busy: t.connecting
-    })
-    if (vpn.lastError !== "") out.push({ type: "text", tone: "urgent", text: vpn.lastError })
-
     // NetBird profiles: one account at a time. Listed even while off, so the
     // next connection can be pointed at the right account first.
     var profiles = t.profiles || []
@@ -71,15 +79,6 @@ SectionBase {
       out.push({ type: "header", text: "Profile" })
       for (var p = 0; p < profiles.length; p++) out.push(profileItem(t, profiles[p]))
     }
-
-    if (t.needsLogin) {
-      if (t.authUrl) out.push({ type: "button", action: "login", glyph: theme.glyphs.exit, title: "Open the login page" })
-      else out.push({ type: "text", tone: "urgent", text: "Login required. Run `" + backend + " up` in a terminal." })
-    }
-    // Tailscale refuses ordinary users until they are made its operator.
-    if (backend === "tailscale" && Tailscale.needsOperator(vpn.lastError))
-      out.push({ type: "button", action: "operator", glyph: theme.glyphs.gear, title: "Let this user control Tailscale",
-                 detail: "Asks for your password once" })
     if (!t.up) return out
 
     if (t.ip !== "") out.push({ type: "info", label: "Address", value: t.ip, copy: t.ip })
@@ -118,6 +117,36 @@ SectionBase {
       }
     }
     return out
+  }
+
+  // The switch and anything blocking it stay in view; the rest folds into one
+  // dropdown so several VPNs fit in the panel at once. Errors are shown once,
+  // by the VPN block, not by each section.
+  items: {
+    var out = []
+    var t = tunnel
+    if (!t) return out
+    var prefix = "mesh." + backend
+
+    out.push({
+      type: "toggle", action: "toggle", tunnel: t, glyph: theme.glyphs.mesh,
+      title: t.label, detail: t.detail,
+      checked: t.up || t.connecting, busy: t.connecting
+    })
+
+    if (t.needsLogin) {
+      if (t.authUrl) out.push({ type: "button", action: "login", glyph: theme.glyphs.exit, title: "Open the login page" })
+      else out.push({ type: "text", tone: "urgent", text: "Login required. Run `" + backend + " up` in a terminal." })
+    }
+    // Tailscale refuses ordinary users until they are made its operator.
+    if (backend === "tailscale" && Tailscale.needsOperator(vpn.lastError))
+      out.push({ type: "button", action: "operator", glyph: theme.glyphs.gear, title: "Let this user control Tailscale",
+                 detail: "Asks for your password once" })
+
+    var body = bodyItems(t, prefix)
+    if (body.length === 0) return out
+    out.push({ type: "group", key: prefix, text: t.label + " options", summary: foldSummary(t) })
+    return isOpen(prefix) ? out.concat(body) : out
   }
 
   onItemActivated: function(item) {

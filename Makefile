@@ -9,7 +9,7 @@ help:
 	@echo "make check     all of the above"
 
 test:
-	node --test test
+	node --test test/*.test.js
 
 lint:
 	@fail=0; for f in *.qml sections/*.qml components/*.qml; do \

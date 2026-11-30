@@ -1,6 +1,7 @@
 import QtQuick
 
-// Every tunnel except NetBird (which has its own section). Each switch is
+// NetworkManager and wg-quick tunnels: everything except the mesh VPNs and
+// Mullvad, which have their own sections. Each switch is
 // independent: split-tunnel VPNs are meant to run side by side.
 SectionBase {
   id: root
@@ -9,27 +10,15 @@ SectionBase {
 
   readonly property var tunnels: vpn.view.filter(function(t) { return t.kind !== "mesh" && t.backend !== "mullvad" })
 
-  items: {
-    var out = []
-    if (vpn.warning !== "") out.push({ type: "text", tone: "urgent", text: vpn.warning })
-    if (vpn.note !== "") out.push({ type: "text", text: vpn.note })
-    if (vpn.lastError !== "") out.push({ type: "text", tone: "urgent", text: vpn.lastError })
-
-    for (var i = 0; i < tunnels.length; i++) {
-      var t = tunnels[i]
-      out.push({
-        type: "toggle", action: "toggle", tunnel: t,
-        glyph: theme.glyphs[t.kind] || theme.glyphs.vpn,
-        title: t.label, detail: t.detail,
-        checked: t.up || t.connecting, busy: t.connecting
-      })
+  // Warnings, errors and the empty state are shown once, by the VPN block.
+  items: tunnels.map(function(t) {
+    return {
+      type: "toggle", action: "toggle", tunnel: t,
+      glyph: theme.glyphs[t.kind] || theme.glyphs.vpn,
+      title: t.label, detail: t.detail,
+      checked: t.up || t.connecting, busy: t.connecting
     }
-    if (tunnels.length === 0)
-      out.push(vpn.loaded
-        ? { type: "text", text: "No tunnels yet. Install Mullvad, or import a WireGuard / OpenVPN profile into NetworkManager." }
-        : { type: "status", text: "Checking…" })
-    return out
-  }
+  })
 
   onItemActivated: function(item) {
     if (item.action === "toggle") vpn.toggle(item.tunnel)
