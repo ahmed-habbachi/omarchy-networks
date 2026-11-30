@@ -164,7 +164,10 @@ Column {
         onCloseRequested: root.closeRequested()
       }
 
-      TypeDivider { shown: tailscale.rowCount > 0 && netbird.rowCount > 0 }
+      TypeDivider {
+        label: "Tailscale"
+        shown: tailscale.rowCount > 0 && netbird.rowCount > 0
+      }
 
       MeshSection {
         id: tailscale
@@ -181,7 +184,10 @@ Column {
         onCloseRequested: root.closeRequested()
       }
 
-      TypeDivider { shown: mullvad.rowCount > 0 && (netbird.rowCount > 0 || tailscale.rowCount > 0) }
+      TypeDivider {
+        label: "Mullvad"
+        shown: mullvad.rowCount > 0 && (netbird.rowCount > 0 || tailscale.rowCount > 0)
+      }
 
       MullvadSection {
         id: mullvad
@@ -198,7 +204,10 @@ Column {
         onCloseRequested: root.closeRequested()
       }
 
-      TypeDivider { shown: others.rowCount > 0 && (netbird.rowCount > 0 || tailscale.rowCount > 0 || mullvad.rowCount > 0) }
+      TypeDivider {
+        label: root.othersLabel
+        shown: others.rowCount > 0 && (netbird.rowCount > 0 || tailscale.rowCount > 0 || mullvad.rowCount > 0)
+      }
 
       VpnSection {
         id: others
@@ -216,18 +225,37 @@ Column {
     }
   }
 
+  // NetworkManager reports OpenVPN, L2TP and the rest all as "vpn", so the
+  // group is only named for WireGuard when that is all it holds.
+  readonly property string othersLabel: {
+    var t = others.tunnels
+    var allWireGuard = t.length > 0 && t.every(function(x) { return x.kind === "wireguard" })
+    return allWireGuard ? "WireGuard" : "VPN connections"
+  }
+
   // A faint rule between kinds of VPN (NetBird, Tailscale, Mullvad, the
-  // NetworkManager tunnels), drawn only when there is something on each side.
-  component TypeDivider: Item {
+  // NetworkManager tunnels), drawn only when there is something on each side,
+  // with the kind's name under it so an open dropdown above (NetBird's
+  // profiles) cannot run into the rows below.
+  component TypeDivider: Column {
     property bool shown: false
+    property string label: ""
     visible: shown
     width: parent ? parent.width : 0
-    height: shown ? Style.space(12) : 0
+    height: shown ? implicitHeight : 0
+    topPadding: Style.space(6)
+    spacing: Style.space(6)
 
     PanelSeparator {
-      anchors.verticalCenter: parent.verticalCenter
       foreground: root.theme.foreground
       strength: 0.08
+    }
+
+    PanelSectionHeader {
+      visible: text !== ""
+      text: parent.label
+      foreground: root.theme.foreground
+      fontFamily: root.theme.fontFamily
     }
   }
 }
