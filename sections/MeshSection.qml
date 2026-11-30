@@ -44,7 +44,7 @@ SectionBase {
 
   function profileItem(t, p) {
     return {
-      type: "toggle", action: "profile", tunnel: t, profileId: p.id,
+      type: "pick", action: "profile", tunnel: t, profileId: p.id,
       glyph: theme.glyphs.user, title: p.name,
       detail: p.active ? (p.pending ? "Switching…" : (t.up ? "Connected with this profile" : "Used on next connect")) : "",
       checked: p.active, busy: p.pending === true

@@ -13,6 +13,8 @@ import qs.Ui
 //   { type: "toggle", glyph, title, detail, checked, busy, indent, action,
 //                      secondary (glyph), secondaryAction, ... }
 //   { type: "button", glyph, title, detail, action, ... }
+//   { type: "pick",   glyph, title, detail, checked, busy, action, ... }
+//                      one of a pick-one list: a checkmark, no switch
 //   { type: "group", key, text, summary }              dropdown header, actionable
 //   { type: "field", key, label, initial, placeholder, error, password, submit }
 //                      `submit` is a button action that Enter in this field triggers.
@@ -65,7 +67,7 @@ Column {
 
   function actionable(item) {
     if (!item) return false
-    if (item.type === "toggle" || item.type === "button" || item.type === "group"
+    if (item.type === "toggle" || item.type === "button" || item.type === "pick" || item.type === "group"
         || item.type === "field" || item.type === "choice") return true
     return item.type === "info" && (!!item.copy || !!item.value)
   }
@@ -235,7 +237,7 @@ Column {
 
         Loader {
           width: parent.width
-          active: cell.modelData.type === "toggle" || cell.modelData.type === "button"
+          active: cell.modelData.type === "toggle" || cell.modelData.type === "button" || cell.modelData.type === "pick"
           visible: active
           sourceComponent: Component {
             ToggleRow {
@@ -243,13 +245,14 @@ Column {
               glyph: cell.modelData.glyph || ""
               title: cell.modelData.title
               detail: cell.modelData.detail || ""
-              checked: cell.modelData.type === "toggle" && cell.modelData.checked === true
+              checked: (cell.modelData.type === "toggle" || cell.modelData.type === "pick") && cell.modelData.checked === true
+              marked: cell.modelData.type === "pick" && cell.modelData.checked === true
               busy: cell.modelData.busy === true
               indent: cell.modelData.indent === true
               switchVisible: cell.modelData.type === "toggle"
               secondaryGlyph: cell.modelData.secondary || ""
               switchClickable: cell.modelData.switchClickable === true
-              highlightOn: cell.modelData.neutral !== true
+              highlightOn: cell.modelData.neutral !== true && cell.modelData.type !== "pick"
               onSwitchActivated: {
                 var power = {}
                 for (var p in cell.modelData) power[p] = cell.modelData[p]

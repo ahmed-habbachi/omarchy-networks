@@ -17,6 +17,8 @@ CursorSurface {
   property bool indent: false
   property bool dimmed: false
   property bool switchVisible: true
+  // One of a pick-one list (no switch): a checkmark on the chosen row.
+  property bool marked: false
   property string secondaryGlyph: ""
   // When true the switch is its own click target and the rest of the row does
   // something else (a link's header folds; its switch powers it).
@@ -106,6 +108,16 @@ CursorSurface {
         cursorShape: Qt.PointingHandCursor
         onClicked: row.secondaryActivated()
       }
+    }
+
+    Text {
+      visible: row.marked && !row.busy
+      text: "\uf00c"
+      color: row.theme.foreground
+      font.family: row.theme.fontFamily
+      font.pixelSize: Style.font.body
+      Layout.alignment: Qt.AlignVCenter
+      rightPadding: Style.space(4)
     }
 
     Item {
