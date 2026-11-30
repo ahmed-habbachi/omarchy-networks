@@ -164,6 +164,8 @@ Column {
         onCloseRequested: root.closeRequested()
       }
 
+      TypeDivider { shown: tailscale.rowCount > 0 && netbird.rowCount > 0 }
+
       MeshSection {
         id: tailscale
         width: parent.width
@@ -178,6 +180,8 @@ Column {
         onCursorRequested: function(o) { root.cursorRequested(root.offsetOf(tailscale) + o) }
         onCloseRequested: root.closeRequested()
       }
+
+      TypeDivider { shown: mullvad.rowCount > 0 && (netbird.rowCount > 0 || tailscale.rowCount > 0) }
 
       MullvadSection {
         id: mullvad
@@ -194,6 +198,8 @@ Column {
         onCloseRequested: root.closeRequested()
       }
 
+      TypeDivider { shown: others.rowCount > 0 && (netbird.rowCount > 0 || tailscale.rowCount > 0 || mullvad.rowCount > 0) }
+
       VpnSection {
         id: others
         width: parent.width
@@ -207,6 +213,21 @@ Column {
         onCursorRequested: function(o) { root.cursorRequested(root.offsetOf(others) + o) }
         onCloseRequested: root.closeRequested()
       }
+    }
+  }
+
+  // A faint rule between kinds of VPN (NetBird, Tailscale, Mullvad, the
+  // NetworkManager tunnels), drawn only when there is something on each side.
+  component TypeDivider: Item {
+    property bool shown: false
+    visible: shown
+    width: parent ? parent.width : 0
+    height: shown ? Style.space(12) : 0
+
+    PanelSeparator {
+      anchors.verticalCenter: parent.verticalCenter
+      foreground: root.theme.foreground
+      strength: 0.08
     }
   }
 }
