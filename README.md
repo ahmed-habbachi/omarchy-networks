@@ -1,4 +1,4 @@
-# Network + VPN for Omarchy
+# Network Plus for Omarchy
 
 Omarchy's own **Network** panel (Wi-Fi, band, DNS, captive portal, QR, speed test), unchanged, with a **VPN** section added between DNS and Wi-Fi. Every tunnel gets its own switch, and switching one never touches another, so split-tunnel VPNs run side by side.
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ahmed-habbachi.networks-plus",
-  "name": "Network + VPN",
+  "name": "Network Plus",
   "version": "0.2.0",
   "author": "Ahmed Habbachi",
   "license": "MIT",
@@ -13,7 +13,7 @@
     "barWidget": "Panel.qml"
   },
   "barWidget": {
-    "displayName": "Network + VPN",
+    "displayName": "Network Plus",
     "description": "Wi-Fi, DNS and band like the stock Network widget, plus every VPN tunnel with its own switch.",
     "category": "Network",
     "allowMultiple": false,
