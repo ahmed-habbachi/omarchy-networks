@@ -49,6 +49,9 @@ Item {
   property string loginUrl: ""
   readonly property int loginTimeoutSec: 180
   property bool _loginCancelled: false
+  // A new login asked for while the old one is still exiting: started once
+  // the old process is gone, or setting `running` would do nothing.
+  property bool _loginRestart: false
   property string _loginLastLine: ""
 
   // Mullvad: the relay list (loaded once) and the row being switched to.
@@ -243,6 +246,7 @@ Item {
   }
 
   function _startLogin() {
+    if (loginProcess.running) { _loginRestart = true; return }
     loginUrl = ""
     _loginLastLine = ""
     _loginCancelled = false
@@ -261,6 +265,7 @@ Item {
   // not left half way. `reason` is shown, or "" when the user cancelled.
   function cancelLogin(reason) {
     if (!loginRunning) return
+    _loginRestart = false
     _stopLogin()
     lastError = reason || ""
     var next = {}
@@ -393,6 +398,11 @@ Item {
     stderr: SplitParser { onRead: function(line) { root._loginLine(line) } }
     onExited: function(exitCode) {
       loginTimeout.stop()
+      if (root._loginRestart) {
+        root._loginRestart = false
+        root._startLogin()
+        return
+      }
       var cancelled = root._loginCancelled
       root._loginCancelled = false
       root.loginUrl = ""
