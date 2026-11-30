@@ -44,15 +44,20 @@ Nothing else waits on it: other tunnels, Wi-Fi and DNS keep working, and an unfi
 
 ## Install
 
-`omarchy plugin add` only installs a repository's default branch, so clone this one by hand and enable it:
-
 ```bash
-git clone -b feat/stock-network-vpn https://github.com/ahmed-habbachi/omarchy-networks-plus.git \
-  ~/.config/omarchy/plugins/io.github.ahmed-habbachi.network-vpn
-omarchy plugin enable io.github.ahmed-habbachi.network-vpn
+omarchy plugin add https://github.com/ahmed-habbachi/omarchy-networks-plus.git --enable
 ```
 
-It is a clone of the built-in Network widget (`clonedFrom: omarchy.network`), so enabling it takes the stock widget's place on the bar and its keybind. `omarchy plugin disable io.github.ahmed-habbachi.network-vpn` puts the stock one back. Update with `git -C ~/.config/omarchy/plugins/io.github.ahmed-habbachi.network-vpn pull`, then `omarchy restart shell`.
+It is a clone of the built-in Network widget (`clonedFrom: omarchy.network`), so enabling it takes the stock widget's place on the bar and its keybind. `omarchy plugin disable io.github.ahmed-habbachi.network-vpn` puts the stock one back.
+
+Update with `omarchy plugin update`, then `omarchy restart shell` to load the new code.
+
+## Remove
+
+```bash
+omarchy plugin remove io.github.ahmed-habbachi.network-vpn
+rm -f ~/.local/state/omarchy/network-vpn.json   # optional: forget Mullvad favourites
+```
 
 ## Keys
 
