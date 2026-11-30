@@ -41,7 +41,7 @@ Nothing else waits on it: other tunnels, Wi-Fi and DNS keep working, and an unfi
 `omarchy plugin add` only installs a repository's default branch, so clone this one by hand and enable it:
 
 ```bash
-git clone -b feat/stock-network-vpn https://github.com/ahmed-habbachi/omarchy-networks.git \
+git clone -b feat/stock-network-vpn https://github.com/ahmed-habbachi/omarchy-networks-plus.git \
   ~/.config/omarchy/plugins/io.github.ahmed-habbachi.network-vpn
 omarchy plugin enable io.github.ahmed-habbachi.network-vpn
 ```
