@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.ahmed-habbachi.network-vpn",
+  "id": "ahmed-habbachi.networks-plus",
   "name": "Network + VPN",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Ahmed Habbachi",
   "license": "MIT",
   "description": "Omarchy's stock Network panel with a VPN section: NetBird (with profiles), Tailscale, Mullvad, WireGuard and OpenVPN, each with its own switch.",
@@ -32,8 +32,5 @@
         "defaultValue": 10
       }
     ]
-  },
-  "omarchy": {
-    "clonedFrom": "omarchy.network"
   }
 }

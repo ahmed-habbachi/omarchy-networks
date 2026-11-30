@@ -12,7 +12,7 @@ test:
 	node --test test/*.test.js
 
 lint:
-	@fail=0; for f in *.qml sections/*.qml components/*.qml; do \
+	@fail=0; for f in *.qml sections/*.qml components/*.qml cards/*.qml; do \
 	  out=$$($(QMLLINT) "$$f" 2>&1 | grep -E '^Error|syntax'); \
 	  if [ -n "$$out" ]; then echo "$$f: $$out"; fail=1; fi; \
 	done; exit $$fail

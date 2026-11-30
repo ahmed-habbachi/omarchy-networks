@@ -9,20 +9,21 @@ import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
 import "sections"
+import "cards"
 
 // Omarchy's own Network panel (shell/plugins/panels/network), with a VPN
 // section between DNS and Wi-Fi: NetBird (with profiles), Tailscale, Mullvad,
 // and NetworkManager / wg-quick tunnels. Everything VPN lives in VpnBlock and
-// NetworksController; changes to the stock code are marked "VPN:" so a newer
-// upstream Panel.qml can be merged in by hand.
+// NetworksController; changes to the stock code are marked "VPN:" or
+// "STANDALONE:" so a newer upstream Panel.qml can be merged in by hand.
 //
-// Like `omarchy plugin clone`, it keeps the built-in id below and declares
-// `clonedFrom: omarchy.network` in its manifest: the shell then routes the
-// network keybind and IPC here, and lets it summon the QR and speed-test cards.
+// STANDALONE: a published plugin of its own, not a clone of omarchy.network,
+// so it answers on its own id and opens its own copies of the stock QR and
+// speed-test cards (cards/) instead of summoning the built-in ones.
 Panel {
   id: root
-  moduleName: "omarchy.network"
-  ipcTarget: "omarchy.network"
+  moduleName: "ahmed-habbachi.networks-plus"
+  ipcTarget: "ahmed-habbachi.networks-plus"
   // manageIpc: false so this panel can own the single IpcHandler the target
   // permits — needed for the toggleNetwork method below.
   manageIpc: false
@@ -243,6 +244,12 @@ Panel {
     function openCaptivePortal() { root.openCaptivePortal() }
     function checkConnectivity() { root.checkConnectivity() }
   }
+
+  // STANDALONE: the share and speed-test cards, copied from the stock
+  // omarchy.wifiqr and omarchy.speedtest panels. With no shell to hand them
+  // back to, they close themselves when dismissed.
+  WifiQrCard { id: wifiQrCard }
+  SpeedTestCard { id: speedTestCard }
 
   // VPN: tunnel state and every command that changes it.
   NetworksController {
@@ -616,7 +623,9 @@ Panel {
       payload.iface = info.iface
       if (info.ssid) payload.ssid = info.ssid
     }
-    bar.shell.summon("omarchy.wifiqr", JSON.stringify(payload))
+    // STANDALONE: our own copy of the stock card; the shell only lets clones
+    // of omarchy.network summon the built-in one.
+    wifiQrCard.open(JSON.stringify(payload))
   }
 
   function refresh(scanWifi) {
@@ -807,7 +816,8 @@ Panel {
     var connection = ""
     if (info.type === "wifi") connection = info.ssid || "Wi-Fi"
     else if (info.type === "ethernet") connection = Commons.I18n.t("network.ethernet")
-    bar.shell.summon("omarchy.speedtest", connection ? JSON.stringify({ connection: connection }) : "{}")
+    // STANDALONE: our own copy of the stock card, as for the QR code.
+    speedTestCard.open(connection ? JSON.stringify({ connection: connection }) : "{}")
   }
 
   function dnsCommand(provider) {

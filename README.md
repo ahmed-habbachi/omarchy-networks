@@ -48,14 +48,26 @@ Nothing else waits on it: other tunnels, Wi-Fi and DNS keep working, and an unfi
 omarchy plugin add https://github.com/ahmed-habbachi/omarchy-networks-plus.git --enable
 ```
 
-It is a clone of the built-in Network widget (`clonedFrom: omarchy.network`), so enabling it takes the stock widget's place on the bar and its keybind. `omarchy plugin disable io.github.ahmed-habbachi.network-vpn` puts the stock one back.
+It is a plugin of its own, not a clone of the built-in Network widget, so the two can sit side by side. To use this one instead, take the stock widget off the bar:
+
+```bash
+omarchy plugin disable omarchy.network
+```
+
+`SUPER + CTRL + N` still opens the stock panel. To have it open this one, add to `~/.config/hypr/bindings.lua`:
+
+```lua
+hl.unbind("SUPER + CTRL + N")
+o.bind("SUPER + CTRL + N", "Network", { panel = "ahmed-habbachi.networks-plus" })
+```
 
 Update with `omarchy plugin update`, then `omarchy restart shell` to load the new code.
 
 ## Remove
 
 ```bash
-omarchy plugin remove io.github.ahmed-habbachi.network-vpn
+omarchy plugin remove ahmed-habbachi.networks-plus
+omarchy plugin enable omarchy.network            # optional: the stock widget back on the bar
 rm -f ~/.local/state/omarchy/network-vpn.json   # optional: forget Mullvad favourites
 ```
 
@@ -82,11 +94,11 @@ Like every Omarchy plugin it runs unsandboxed inside the shell. These ask for yo
 
 ## Keeping up with Omarchy
 
-`Panel.qml` and `Model.js` are copies of the stock files. Every change to the stock `Panel.qml` carries a `VPN:` comment. To take a newer Omarchy panel:
+`Panel.qml` and `Model.js` are copies of the stock network panel, and `cards/` holds copies of the stock Wi-Fi QR and speed-test cards (`omarchy.wifiqr`, `omarchy.speedtest`), which the panel opens itself. Every change to the stock `Panel.qml` carries a `VPN:` or `STANDALONE:` comment. To take a newer Omarchy panel:
 
 ```bash
 cp /usr/share/omarchy/shell/plugins/panels/network/{Panel.qml,Model.js} /tmp/
-git diff --no-index /tmp/Panel.qml Panel.qml   # the VPN: hunks to carry over
+git diff --no-index /tmp/Panel.qml Panel.qml   # the VPN: and STANDALONE: hunks to carry over
 ```
 
 ## Development
