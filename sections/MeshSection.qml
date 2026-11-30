@@ -35,10 +35,24 @@ SectionBase {
 
   function exitItem(t, e) {
     return {
-      type: "toggle", action: "exit", tunnel: t, exitId: e.id,
+      type: "pick", action: "exit", tunnel: t, exitId: e.id,
       glyph: theme.glyphs.exit, title: e.label,
       detail: e.selected ? "Sending all traffic through this peer" : "",
       checked: e.selected, busy: e.pending === true
+    }
+  }
+
+  // The first choice of the exit-node list: no exit node, only the mesh's own
+  // traffic through the tunnel. Spins while the current one is being cleared.
+  function noExitItem(t) {
+    var exits = t.exitNodes || []
+    // Clearing: the current node is on its way out and nothing is on its way in.
+    var clearing = exits.some(function(e) { return e.pending === true && !e.selected && e.id === t.currentExit })
+      && !exits.some(function(e) { return e.pending === true && e.selected })
+    return {
+      type: "pick", action: "noExit", tunnel: t, glyph: theme.glyphs.exit, title: "None",
+      detail: t.currentExit === "" ? "Only " + t.label + " traffic goes through the tunnel" : "",
+      checked: t.currentExit === "" && !clearing, busy: clearing
     }
   }
 
@@ -86,6 +100,7 @@ SectionBase {
     var exits = t.exitNodes || []
     if (exits.length > 0) {
       out.push({ type: "header", text: "Exit node" })
+      out.push(noExitItem(t))
       for (var i = 0; i < exits.length && i < shownExitNodes; i++) out.push(exitItem(t, exits[i]))
       if (exits.length > shownExitNodes) {
         out.push({ type: "group", key: prefix + ".exits", text: "More exit nodes", summary: (exits.length - shownExitNodes) + " more" })
@@ -171,7 +186,13 @@ SectionBase {
       if (t && t.needsLogin && t.authUrl) Quickshell.execDetached(["xdg-open", t.authUrl])
       else vpn.toggle(item.tunnel)
     }
-    else if (item.action === "exit") vpn.toggleExit(item.tunnel, item.exitId)
+    else if (item.action === "exit") {
+      // Picking the node already in use keeps it; only None clears it.
+      if (item.exitId !== item.tunnel.currentExit) vpn.toggleExit(item.tunnel, item.exitId)
+    }
+    else if (item.action === "noExit") {
+      if (item.tunnel.currentExit !== "") vpn.toggleExit(item.tunnel, item.tunnel.currentExit)
+    }
     else if (item.action === "profile") vpn.switchProfile(item.tunnel, item.profileId)
     else if (item.action === "login" && t && t.authUrl) Quickshell.execDetached(["xdg-open", t.authUrl])
     else if (item.action === "openLogin" && t && t.loginUrl) Quickshell.execDetached(["xdg-open", t.loginUrl])
