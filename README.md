@@ -2,18 +2,39 @@
 
 Omarchy's own **Network** panel (Wi-Fi, band, DNS, captive portal, QR, speed test), unchanged, with a **VPN** section added between DNS and Wi-Fi. Every tunnel gets its own switch, and switching one never touches another, so split-tunnel VPNs run side by side.
 
-This is a branch of [omarchy-networks](https://github.com/vleeuwenmenno/omarchy-networks): the stock panel from `/usr/share/omarchy/shell/plugins/panels/network/`, plus that plugin's VPN code.
+## History
+
+This started as a fork of [omarchy-networks](https://github.com/vleeuwenmenno/omarchy-networks) by Menno van Leeuwen, a standalone Networks panel, to add NetBird profile switching. It then changed course: instead of a panel of its own, it takes Omarchy's stock Network plugin (`/usr/share/omarchy/shell/plugins/panels/network/`) and merges that fork's VPN code into it, with new features on top (a login that never freezes the panel, pick-one lists for profiles and exit nodes, folding). It has diverged from the original and is maintained on its own; it is not meant to be merged back.
 
 ## What the VPN section does
 
-- **NetBird**: connect and disconnect, switch **profiles** (say netbird.io and a self-hosted server; a connected tunnel reconnects on the new one, one that is off stays off), pick an **exit node**, browse **peers** and copy their addresses.
-- **Tailscale**: connect, exit node, peers, and a one-click fix when your user is not yet Tailscale's operator.
+- **NetBird**: connect and disconnect, **profiles**, **exit nodes**, **peers** (copy an address with a click), and a login that never freezes the panel (below).
+- **Tailscale**: connect, exit nodes, peers, and a one-click fix when your user is not yet Tailscale's operator.
 - **Mullvad**: connect, every country and city with search and favourites, lockdown mode, local network access, connect-on-startup.
 - **NetworkManager VPNs** (WireGuard, OpenVPN, …) and **wg-quick** interfaces: one switch each.
 - It warns when two tunnels both claim all your traffic.
 - **Bar icon**: the stock icon, plus a dot while any VPN is up. The tooltip names the tunnels.
 
-NetBird, Tailscale and Mullvad each show their switch, with everything else folded into one dropdown, so several VPNs fit at once. On a machine without any VPN tools the section is hidden, and the panel looks like the stock one.
+### Layout
+
+Each kind of VPN is its own group, divided by a faint rule with its name under it (Tailscale, Mullvad, VPN connections), so the rows of one never run into the next. NetBird, Tailscale and Mullvad show just their switch; everything else sits in one dropdown under it ("NetBird options"), drawn a step in from the left. Inside it, **Profile**, **Exit node**, **Details** and **Peers** are dropdowns of their own, each naming what is in use, so the panel stays short until you open one. On a machine without any VPN tools the section is hidden, and the panel looks like the stock one.
+
+### Profiles and exit nodes
+
+Both are pick-one lists: the one in use has a checkmark, and there is no switch, so the only switch in sight is the one that connects.
+
+- **Profile** (NetBird): pick another account, say netbird.io and a self-hosted server. A connected tunnel reconnects on the new profile, and logs in if it has to; one that is off stays off and uses it on the next connect.
+- **Exit node** (NetBird and Tailscale): pick a peer to send all your traffic through, or **None** to send only the VPN's own traffic. Picking the node already in use keeps it; only None clears it. Long lists put the rest under "More exit nodes".
+
+### Logging in to NetBird
+
+`netbird up` waits until a login is finished. Switching NetBird on (or onto another profile) while logged out opens the login page in your browser, and the panel shows the link while it waits:
+
+- **Login link**: click to copy it, and paste it into the right browser space or profile. A browser with several spaces (Zen, for one) opens links in whichever is active, and no program can choose the space for it.
+- **Open login page**: open it again, once the right space is active.
+- **Cancel login**, or the switch: stop waiting and take NetBird back down.
+
+Nothing else waits on it: other tunnels, Wi-Fi and DNS keep working, and an unfinished login gives up by itself after three minutes.
 
 ## Install
 
@@ -69,4 +90,4 @@ The VPN logic lives in `model/*.js` (pure, tested), `NetworksController.qml` run
 
 ## License
 
-[MIT](LICENSE). The stock panel is from [Omarchy](https://github.com/basecamp/omarchy), also MIT.
+[MIT](LICENSE). The VPN code comes from [omarchy-networks](https://github.com/vleeuwenmenno/omarchy-networks) by Menno van Leeuwen and the stock panel from [Omarchy](https://github.com/basecamp/omarchy), both MIT.
