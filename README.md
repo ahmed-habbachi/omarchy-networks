@@ -17,12 +17,15 @@ NetBird, Tailscale and Mullvad each show their switch, with everything else fold
 
 ## Install
 
+`omarchy plugin add` only installs a repository's default branch, so clone this one by hand and enable it:
+
 ```bash
-omarchy plugin add https://github.com/ahmed-habbachi/omarchy-networks.git#feat/stock-network-vpn --enable
-omarchy bar put io.github.ahmed-habbachi.network-vpn --after omarchy.clock
+git clone -b feat/stock-network-vpn https://github.com/ahmed-habbachi/omarchy-networks.git \
+  ~/.config/omarchy/plugins/io.github.ahmed-habbachi.network-vpn
+omarchy plugin enable io.github.ahmed-habbachi.network-vpn
 ```
 
-Take the stock Network widget off the bar if you want this one to replace it. They can also sit side by side.
+It is a clone of the built-in Network widget (`clonedFrom: omarchy.network`), so enabling it takes the stock widget's place on the bar and its keybind. `omarchy plugin disable io.github.ahmed-habbachi.network-vpn` puts the stock one back. Update with `git -C ~/.config/omarchy/plugins/io.github.ahmed-habbachi.network-vpn pull`, then `omarchy restart shell`.
 
 ## Keys
 
@@ -32,7 +35,7 @@ The stock ones, with the VPN rows in the `j` / `k` path between DNS and Wi-Fi:
 |-----|------|
 | `j` / `k`, arrows | move the cursor (header, band, DNS, VPN, Wi-Fi) |
 | `h` / `l` | move within header actions, band and DNS pills |
-| `Enter` | act on the row: a switch, a dropdown, copy a value |
+| `Enter` | act on the row: a switch, a dropdown, a profile, copy a value |
 | `w` | turn Wi-Fi on or off |
 | `r` | refresh Wi-Fi and VPNs |
 | `Esc` | close |
