@@ -135,7 +135,11 @@ Panel {
   property string focusSection: "dns"  // "header" | "portal" | "band" | "dns" | "vpn" | "wifi"
   // VPN: the row inside VpnBlock, counted across all its tunnels.
   property int vpnIndex: 0
-  readonly property bool hasVpnRows: vpnBlock.visible && vpnBlock.rowCount > 0
+  // The block lives in the panel's lazily loaded content, so the root reaches
+  // it through the key catcher's alias, like heroMeta.
+  readonly property var vpnBlockItem: panel.loadedContent ? panel.loadedContent.vpnBlock : null
+  readonly property int vpnRowCount: vpnBlockItem ? vpnBlockItem.rowCount : 0
+  readonly property bool hasVpnRows: !!vpnBlockItem && vpnBlockItem.visible && vpnRowCount > 0
   property int headerIndex: 0
   readonly property bool canDisconnect: !!connectedWifiNetwork
   readonly property bool headerHasDisconnect: false
@@ -263,7 +267,7 @@ Panel {
   function moveVpnCursor(dy) {
     var next = vpnIndex + dy
     if (next < 0) focusSection = "dns"
-    else if (next >= vpnBlock.rowCount) moveIntoWifi()
+    else if (next >= vpnRowCount) moveIntoWifi()
     else vpnIndex = next
   }
 
@@ -1187,6 +1191,8 @@ Panel {
     content: PanelKeyCatcher {
       id: keyCatcher
       property alias heroMeta: heroMeta
+      // VPN: see vpnBlockItem.
+      property alias vpnBlock: vpnBlock
       implicitHeight: column.implicitHeight
       anchors.fill: parent
       // Freeze the cursor model while the inline password prompt is open;
