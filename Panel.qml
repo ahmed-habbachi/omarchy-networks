@@ -229,7 +229,8 @@ Panel {
   }
 
   ShellIpc {
-    target: "omarchy.network"
+    // STANDALONE: our own id; omarchy.network belongs to the built-in panel.
+    target: root.ipcTarget
 
     function open() { root.open() }
     function close() { root.close() }
