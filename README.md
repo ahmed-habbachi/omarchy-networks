@@ -2,6 +2,12 @@
 
 Omarchy's own **Network** panel (Wi-Fi, band, DNS, captive portal, QR, speed test), unchanged, with a **VPN** section added between DNS and Wi-Fi. Every tunnel gets its own switch, and switching one never touches another, so split-tunnel VPNs run side by side.
 
+<p align="center">
+  <img src="preview.png" alt="The panel: Ethernet stats, DNS, the VPN section with NetBird and two NetworkManager tunnels, and Wi-Fi networks" width="360">
+</p>
+
+> Addresses and network names are blurred in the screenshot.
+
 ## History
 
 This started as a fork of [omarchy-networks](https://github.com/vleeuwenmenno/omarchy-networks) by Menno van Leeuwen, a standalone Networks panel, to add NetBird profile switching. It then changed course: instead of a panel of its own, it takes Omarchy's stock Network plugin (`/usr/share/omarchy/shell/plugins/panels/network/`) and merges that fork's VPN code into it, with new features on top (a login that never freezes the panel, pick-one lists for profiles and exit nodes, folding). It has diverged from the original and is maintained on its own; it is not meant to be merged back.
