@@ -97,10 +97,10 @@ Column {
     readonly property color selectedFill: root.bar ? Style.selectedFillFor(root.bar.foreground, Commons.Color.accent) : "transparent"
     // Nerd Font glyphs.
     readonly property var glyphs: ({
-      wireguard: "",
-      vpn: "",
-      mesh: "",
-      mullvad: "",
+      wireguard: "\uf023",
+      vpn: "\uf023",
+      mesh: "\uf0e8",
+      mullvad: "\uf132",
       exit: "",
       gear: "",
       user: ""
