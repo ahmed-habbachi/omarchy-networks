@@ -89,9 +89,13 @@ SectionBase {
     // NetBird profiles: one account at a time. Listed even while off, so the
     // next connection can be pointed at the right account first.
     var profiles = t.profiles || []
+    // Folded like Details and Peers: one line naming the profile in use.
     if (profiles.length > 1) {
-      out.push({ type: "header", text: "Profile" })
-      for (var p = 0; p < profiles.length; p++) out.push(profileItem(t, profiles[p]))
+      var inUse = profiles.filter(function(p) { return p.active })[0]
+      out.push({ type: "group", key: prefix + ".profiles", text: "Profile",
+                 summary: inUse ? inUse.name : profiles.length + " profiles" })
+      if (isOpen(prefix + ".profiles"))
+        for (var p = 0; p < profiles.length; p++) out.push(atLevel(profileItem(t, profiles[p]), 2))
     }
     if (!t.up) return out
 
