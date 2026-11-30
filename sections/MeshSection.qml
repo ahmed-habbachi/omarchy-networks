@@ -134,10 +134,11 @@ SectionBase {
       checked: t.up || t.connecting, busy: t.connecting
     })
 
-    if (t.needsLogin) {
-      if (t.authUrl) out.push({ type: "button", action: "login", glyph: theme.glyphs.exit, title: "Open the login page" })
-      else out.push({ type: "text", tone: "urgent", text: "Login required. Run `" + backend + " up` in a terminal." })
-    }
+    // Logged out: switching on starts the login and opens it in the browser,
+    // so there is nothing to warn about. Only offer the page when the daemon
+    // already has one waiting.
+    if (t.needsLogin && t.authUrl)
+      out.push({ type: "button", action: "login", glyph: theme.glyphs.exit, title: "Open the login page" })
     // Tailscale refuses ordinary users until they are made its operator.
     if (backend === "tailscale" && Tailscale.needsOperator(vpn.lastError))
       out.push({ type: "button", action: "operator", glyph: theme.glyphs.gear, title: "Let this user control Tailscale",

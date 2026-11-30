@@ -27,7 +27,7 @@ function parseStatus(json) {
     detail = (peers.connected || 0) + "/" + (peers.total || 0) + " peers"
     if (s.netbirdIp) detail = String(s.netbirdIp).replace(/\/\d+$/, "") + " · " + detail
   } else if (state === "NeedsLogin" || state === "LoginFailed" || state === "SessionExpired") {
-    detail = "Login required: netbird up"
+    detail = "Logged out · switch on to log in"
   } else if (state !== "") {
     detail = state
   }
