@@ -1,6 +1,8 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import "model/Compose.js" as Compose
+import "model/NetBird.js" as NetBird
 import "model/Mullvad.js" as Mullvad
 import "model/Demo.js" as Demo
 
@@ -38,6 +40,16 @@ Item {
   property var exitPending: ({})
   // NetBird profile being switched to, until a poll reports it active.
   property string profileTarget: ""
+
+  // NetBird login: `netbird up` waits until the login finishes, so it runs on
+  // its own process and never holds up the command queue. The login page is
+  // opened once `up` prints it, and kept here so the panel can offer it again
+  // (to copy into the right browser space) or cancel the wait.
+  readonly property bool loginRunning: loginProcess.running
+  property string loginUrl: ""
+  readonly property int loginTimeoutSec: 180
+  property bool _loginCancelled: false
+  property string _loginLastLine: ""
 
   // Mullvad: the relay list (loaded once) and the row being switched to.
   property var relays: []
@@ -77,6 +89,13 @@ Item {
         return { id: e.id, label: e.label, selected: exitPending[e.id], pending: true }
       })
     }
+    if (t.backend === "netbird" && loginRunning) {
+      if (copy === t) { copy = {}; for (var n in t) copy[n] = t[n] }
+      copy.connecting = true
+      copy.loggingIn = true
+      copy.loginUrl = loginUrl
+      copy.detail = loginUrl !== "" ? "Waiting for login…" : "Starting login…"
+    }
     if (t.profiles && profileTarget !== "") {
       if (copy === t) { copy = {}; for (var q in t) copy[q] = t[q] }
       copy.profiles = t.profiles.map(function(p) {
@@ -100,7 +119,10 @@ Item {
 
   function toggle(tunnel) {
     if (demo) return
-    if (!tunnel || actionProcess.running) return
+    if (!tunnel) return
+    // The switch of a NetBird that is waiting for a login cancels the wait.
+    if (tunnel.backend === "netbird" && loginRunning) { cancelLogin(""); return }
+    if (actionProcess.running) return
     var cmds = Compose.toggleCommands(tunnel)
     if (cmds.length === 0) return
     var next = {}
@@ -141,6 +163,9 @@ Item {
     if (!tunnel || actionProcess.running || profileTarget !== "") return
     var cmds = Compose.profileCommands(tunnel, id)
     if (cmds.length === 0) return
+    // Waiting on the wrong account's login: drop that wait; the switch
+    // reconnects, and logs in, on the new profile.
+    if (loginRunning) _stopLogin()
     lastError = ""
     profileTarget = id
     pendingExpiry.restart()
@@ -211,8 +236,51 @@ Item {
     }
     var cmd = _queue[0]
     _queue = _queue.slice(1)
+    // `netbird up` may wait for a login; it gets its own process.
+    if (NetBird.isUpCommand(cmd)) { _startLogin(); return }
     actionProcess.command = cmd
     actionProcess.running = true
+  }
+
+  function _startLogin() {
+    loginUrl = ""
+    _loginLastLine = ""
+    _loginCancelled = false
+    loginProcess.running = true
+    loginTimeout.restart()
+  }
+
+  function _stopLogin() {
+    if (!loginRunning) return
+    _loginCancelled = true
+    loginTimeout.stop()
+    loginProcess.signal(15)
+  }
+
+  // Stop waiting for a NetBird login and take the daemon back down, so it is
+  // not left half way. `reason` is shown, or "" when the user cancelled.
+  function cancelLogin(reason) {
+    if (!loginRunning) return
+    _stopLogin()
+    lastError = reason || ""
+    var next = {}
+    for (var k in pending) if (k !== "netbird") next[k] = pending[k]
+    pending = next
+    Quickshell.execDetached(NetBird.DOWN_ARGS)
+    settle.restart()
+  }
+
+  function _loginLine(line) {
+    var url = NetBird.loginUrlFrom(line)
+    if (url !== "") {
+      if (loginUrl === "") {
+        loginUrl = url
+        Quickshell.execDetached(["xdg-open", url])
+      }
+      return
+    }
+    var text = String(line || "").trim()
+    if (text !== "") _loginLastLine = text
   }
 
   function _applyPoll(text) {
@@ -315,6 +383,38 @@ Item {
       }
       root._next()
     }
+  }
+
+  Process {
+    id: loginProcess
+    running: false
+    command: NetBird.LOGIN_ARGS
+    stdout: SplitParser { onRead: function(line) { root._loginLine(line) } }
+    stderr: SplitParser { onRead: function(line) { root._loginLine(line) } }
+    onExited: function(exitCode) {
+      loginTimeout.stop()
+      var cancelled = root._loginCancelled
+      root._loginCancelled = false
+      root.loginUrl = ""
+      if (cancelled) return
+      if (exitCode !== 0) {
+        root.lastError = root._loginLastLine !== "" ? root._loginLastLine : ("NetBird login failed (" + exitCode + ")")
+        root._queue = []
+        root.pending = ({})
+        root.profileTarget = ""
+        settle.restart()
+        return
+      }
+      root._next()
+    }
+  }
+
+  // A login nobody finishes must not keep NetBird waiting for ever.
+  Timer {
+    id: loginTimeout
+    interval: root.loginTimeoutSec * 1000
+    repeat: false
+    onTriggered: root.cancelLogin("NetBird login timed out. Switch it on to try again.")
   }
 
   // Daemons answer "up" before the interface and routes exist; poll shortly

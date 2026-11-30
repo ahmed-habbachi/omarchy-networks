@@ -134,6 +134,18 @@ SectionBase {
       checked: t.up || t.connecting, busy: t.connecting
     })
 
+    // NetBird waiting for a login: the page opened in the browser, but maybe
+    // in the wrong space or profile. Offer the link to copy, a way to open it
+    // again, and a way out; the panel never waits on it.
+    if (t.loggingIn) {
+      if (t.loginUrl !== "") {
+        out.push({ type: "info", label: "Login link", value: t.loginUrl, copy: t.loginUrl })
+        out.push({ type: "button", action: "openLogin", glyph: theme.glyphs.exit, title: "Open login page",
+                   detail: "Or copy the link above into the right browser space" })
+      }
+      out.push({ type: "button", action: "cancelLogin", glyph: theme.glyphs.close, title: "Cancel login" })
+    }
+
     // Logged out: switching on starts the login and opens it in the browser,
     // so there is nothing to warn about. Only offer the page when the daemon
     // already has one waiting.
@@ -162,6 +174,8 @@ SectionBase {
     else if (item.action === "exit") vpn.toggleExit(item.tunnel, item.exitId)
     else if (item.action === "profile") vpn.switchProfile(item.tunnel, item.profileId)
     else if (item.action === "login" && t && t.authUrl) Quickshell.execDetached(["xdg-open", t.authUrl])
+    else if (item.action === "openLogin" && t && t.loginUrl) Quickshell.execDetached(["xdg-open", t.loginUrl])
+    else if (item.action === "cancelLogin") vpn.cancelLogin("")
     else if (item.action === "operator") vpn.runAction(Tailscale.operatorCommand(Quickshell.env("USER")))
   }
 }

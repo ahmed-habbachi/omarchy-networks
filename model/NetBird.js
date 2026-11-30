@@ -13,6 +13,25 @@ var DOWN_ARGS = ["netbird", "down"]
 var DEVICE = "wt0"
 var NETWORKS_ARGS = ["netbird", "networks", "list"]
 
+// `netbird up` waits until a login finishes. The panel runs it this way so it
+// can open the login page itself and show the link, rather than leave the
+// browser to guess (a browser with several spaces or profiles may open it in
+// the wrong one, and then `up` waits forever).
+var LOGIN_ARGS = ["netbird", "up", "--no-browser"]
+
+function isUpCommand(argv) {
+  return Array.isArray(argv) && argv.length >= 2 && argv[0] === "netbird" && argv[1] === "up"
+}
+
+// One line of `up` output -> the login URL on it, or "". Plain https only, and
+// nothing a shell or browser handler would treat specially.
+function loginUrlFrom(line) {
+  var m = /https:\/\/\S+/.exec(String(line || ""))
+  if (!m) return ""
+  var url = m[0]
+  return /^https:\/\/[A-Za-z0-9._~:\/?#\[\]@!&'()*+,;=%-]+$/.test(url) ? url : ""
+}
+
 // -> unified tunnel, or null when the daemon is unreachable / not installed.
 function parseStatus(json) {
   var s

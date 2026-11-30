@@ -101,9 +101,10 @@ Column {
       vpn: "\uf023",
       mesh: "\uf0e8",
       mullvad: "\uf132",
-      exit: "",
-      gear: "",
-      user: ""
+      exit: "\uf0ac",
+      gear: "\uf013",
+      user: "\uf007",
+      close: "\uf00d"
     })
   }
 

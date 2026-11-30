@@ -534,3 +534,28 @@ test("compose: the poll carries NetBird profiles", () => {
   assert.deepEqual(nb.profiles.map((p) => p.name), ["default", "personal", "work"])
   assert.equal(Compose.POLL_SCRIPT.includes("netbird profile list --show-id"), true)
 })
+
+// ---- NetBird login ----------------------------------------------------------
+
+test("NetBird login runs up without letting NetBird open the browser", () => {
+  assert.deepEqual(NetBird.LOGIN_ARGS, ["netbird", "up", "--no-browser"])
+  assert.equal(NetBird.isUpCommand(["netbird", "up"]), true)
+  assert.equal(NetBird.isUpCommand(["netbird", "down"]), false)
+  assert.equal(NetBird.isUpCommand(["netbird", "profile", "select", "--", "up"]), false)
+})
+
+test("NetBird login URL is picked out of up's output", () => {
+  assert.equal(NetBird.loginUrlFrom("https://login.example.com/oauth2/authorize?client_id=x&state=y"),
+    "https://login.example.com/oauth2/authorize?client_id=x&state=y")
+  assert.equal(NetBird.loginUrlFrom("  use this URL to log in: https://idp.example.com/device?user_code=ABCD-EFGH  "),
+    "https://idp.example.com/device?user_code=ABCD-EFGH")
+  assert.equal(NetBird.loginUrlFrom("Please do the SSO login in your browser."), "")
+  assert.equal(NetBird.loginUrlFrom("Connected"), "")
+})
+
+test("NetBird login URL refuses anything that is not plain https", () => {
+  assert.equal(NetBird.loginUrlFrom("http://login.example.com/x"), "")
+  assert.equal(NetBird.loginUrlFrom("javascript:alert(1)"), "")
+  assert.equal(NetBird.loginUrlFrom("https://evil.example.com/$(reboot)"), "")
+  assert.equal(NetBird.loginUrlFrom("https://a.example.com/`id`"), "")
+})
