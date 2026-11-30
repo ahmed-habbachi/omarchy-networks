@@ -102,14 +102,18 @@ SectionBase {
     if (t.ip !== "") out.push({ type: "info", label: "Address", value: t.ip, copy: t.ip })
 
     var exits = t.exitNodes || []
+    // Folded like Profile: one line naming the node in use.
     if (exits.length > 0) {
-      out.push({ type: "header", text: "Exit node" })
-      out.push(noExitItem(t))
-      for (var i = 0; i < exits.length && i < shownExitNodes; i++) out.push(exitItem(t, exits[i]))
-      if (exits.length > shownExitNodes) {
-        out.push({ type: "group", key: prefix + ".exits", text: "More exit nodes", summary: (exits.length - shownExitNodes) + " more" })
-        if (isOpen(prefix + ".exits"))
-          for (var j = shownExitNodes; j < exits.length; j++) out.push(atLevel(exitItem(t, exits[j]), 2))
+      var via = exits.filter(function(e) { return e.selected })[0]
+      out.push({ type: "group", key: prefix + ".exit", text: "Exit node", summary: via ? via.label : "None" })
+      if (isOpen(prefix + ".exit")) {
+        out.push(atLevel(noExitItem(t), 2))
+        for (var i = 0; i < exits.length && i < shownExitNodes; i++) out.push(atLevel(exitItem(t, exits[i]), 2))
+        if (exits.length > shownExitNodes) {
+          out.push({ type: "group", key: prefix + ".exits", text: "More exit nodes", summary: (exits.length - shownExitNodes) + " more", level: 2 })
+          if (isOpen(prefix + ".exits"))
+            for (var j = shownExitNodes; j < exits.length; j++) out.push(atLevel(exitItem(t, exits[j]), 2))
+        }
       }
     }
 
