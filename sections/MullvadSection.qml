@@ -87,7 +87,7 @@ SectionBase {
     var arming = armed === key
     return {
       type: "toggle", action: "setting", key: key, tunnel: t, glyph: theme.glyphs.gear,
-      title: title, checked: on, busy: pending,
+      title: title, checked: on, busy: pending, level: 2,
       detail: arming ? "Click again to confirm. This blocks your internet until Mullvad connects." : detail
     }
   }
@@ -134,6 +134,12 @@ SectionBase {
 
     out.push({ type: "group", key: "mv", text: "Location and settings", summary: locationSummary })
     if (!isOpen("mv")) return out
+    // Inside the fold: one step in.
+    return out.concat(foldItems(t).map(function(item) { return atLevel(item, Math.max(1, item.level || 0)) }))
+  }
+
+  function foldItems(t) {
+    var out = []
 
     out = out.concat(settingsItems(t))
 

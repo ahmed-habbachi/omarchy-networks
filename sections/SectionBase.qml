@@ -30,6 +30,15 @@ Item {
 
   function isOpen(key) { return expanded[key] === true }
 
+  // A copy of `item` drawn `level` steps in (see ItemList), for rows that sit
+  // inside a dropdown.
+  function atLevel(item, level) {
+    var copy = {}
+    for (var k in item) copy[k] = item[k]
+    copy.level = level
+    return copy
+  }
+
   property bool hasSubPage: false
   readonly property bool editing: list.editing
 

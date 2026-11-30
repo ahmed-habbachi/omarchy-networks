@@ -90,7 +90,7 @@ SectionBase {
       if (exits.length > shownExitNodes) {
         out.push({ type: "group", key: prefix + ".exits", text: "More exit nodes", summary: (exits.length - shownExitNodes) + " more" })
         if (isOpen(prefix + ".exits"))
-          for (var j = shownExitNodes; j < exits.length; j++) out.push(exitItem(t, exits[j]))
+          for (var j = shownExitNodes; j < exits.length; j++) out.push(atLevel(exitItem(t, exits[j]), 2))
       }
     }
 
@@ -100,10 +100,10 @@ SectionBase {
       summary: t.managementUrl !== "" ? (t.managementOk ? "management connected" : "management unreachable") : t.tailnet
     })
     if (isOpen(prefix + ".details")) {
-      if (t.fqdn !== "") out.push({ type: "info", label: "Name", value: t.fqdn, copy: t.fqdn })
-      if (t.tailnet) out.push({ type: "info", label: "Tailnet", value: t.tailnet })
+      if (t.fqdn !== "") out.push({ type: "info", label: "Name", value: t.fqdn, copy: t.fqdn, level: 2 })
+      if (t.tailnet) out.push({ type: "info", label: "Tailnet", value: t.tailnet, level: 2 })
       if (t.managementUrl !== "")
-        out.push({ type: "info", label: "Management", value: t.managementUrl.replace(/^https?:\/\//, "").replace(/:443$/, ""), bad: !t.managementOk })
+        out.push({ type: "info", label: "Management", value: t.managementUrl.replace(/^https?:\/\//, "").replace(/:443$/, ""), bad: !t.managementOk, level: 2 })
     }
 
     var peers = t.peers || []
@@ -111,9 +111,9 @@ SectionBase {
       out.push({ type: "group", key: prefix + ".peers", text: "Peers", summary: t.peersConnected + " of " + t.peersTotal + " connected" })
       if (isOpen(prefix + ".peers")) {
         for (var k = 0; k < peers.length && k < shownPeers; k++)
-          out.push({ type: "info", label: peers[k].name, value: peerValue(peers[k]), copy: peers[k].ip })
+          out.push({ type: "info", label: peers[k].name, value: peerValue(peers[k]), copy: peers[k].ip, level: 2 })
         if (peers.length > shownPeers)
-          out.push({ type: "text", text: (peers.length - shownPeers) + " more peers. Use `" + backend + " status` to list them all." })
+          out.push({ type: "text", text: (peers.length - shownPeers) + " more peers. Use `" + backend + " status` to list them all.", level: 2 })
       }
     }
     return out
@@ -146,7 +146,9 @@ SectionBase {
     var body = bodyItems(t, prefix)
     if (body.length === 0) return out
     out.push({ type: "group", key: prefix, text: t.label + " options", summary: foldSummary(t) })
-    return isOpen(prefix) ? out.concat(body) : out
+    if (!isOpen(prefix)) return out
+    // Inside the fold: one step in, or two for rows in a nested dropdown.
+    return out.concat(body.map(function(item) { return atLevel(item, Math.max(1, item.level || 0)) }))
   }
 
   onItemActivated: function(item) {

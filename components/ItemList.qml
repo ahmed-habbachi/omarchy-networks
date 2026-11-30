@@ -18,6 +18,9 @@ import qs.Ui
 //                      `submit` is a button action that Enter in this field triggers.
 //   { type: "choice", key, label, options: [{ id, label }], value }
 //
+// Any item may carry `level` (0, 1, 2): how deep it sits inside dropdowns,
+// drawn as a left inset so a fold's rows read as part of the row above.
+//
 // Anything else on the item (tunnel, exit id, ...) is passed straight back in
 // `activated`, so the section decides what an action means.
 Column {
@@ -147,10 +150,12 @@ Column {
       width: list.width
       height: body.implicitHeight
       readonly property var fieldItem: fieldLoader.item
+      readonly property real inset: Math.max(0, Math.min(Number(modelData.level) || 0, 2)) * Style.space(16)
 
       Column {
         id: body
-        width: parent.width
+        x: cell.inset
+        width: parent.width - cell.inset
 
         Loader {
           width: parent.width
