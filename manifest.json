@@ -5,7 +5,7 @@
   "version": "0.2.0",
   "author": "Ahmed Habbachi",
   "license": "MIT",
-  "description": "Omarchy's stock Network panel with a VPN section: NetBird (with profiles), Tailscale, Mullvad, WireGuard and OpenVPN, each with its own switch.",
+  "description": "Omarchy's stock Network widget plus VPN: NetBird (profiles, exit nodes, peers), Tailscale, Mullvad, WireGuard and OpenVPN, each with its own switch.",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "Network Plus",
-    "description": "Wi-Fi, DNS and band like the stock Network widget, plus every VPN tunnel with its own switch.",
+    "description": "The stock Network widget plus VPN: NetBird, Tailscale, Mullvad, WireGuard and OpenVPN.",
     "category": "Network",
     "allowMultiple": false,
     "defaultSection": "right",
